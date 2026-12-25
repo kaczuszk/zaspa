@@ -16,7 +16,7 @@ Aplikacja działa na silniku Microsoft Edge WebView2, który jest częścią Win
 
 ## Dobrze wiedzieć
 
-- Logujesz się na zwykłej stronie Google. Zaspa nie widzi hasła. Google czasem blokuje logowanie w aplikacjach; słuchać można też bez konta.
+- Logujesz się na zwykłej stronie Google. Zaspa nie widzi hasła. Google czasem blokuje logowanie w aplikacjach. Bez konta zwykle też da się słuchać, ale YouTube może poprosić o zalogowanie.
 - Zaspa zmienia tylko wygląd. Reklamy i Premium działają tak jak na stronie.
 - Ustawienia i tapety zostają na Twoim komputerze.
 - Klawisz `Z` włącza tapetę z zegarem, `X` albo `F11` cały ekran.
