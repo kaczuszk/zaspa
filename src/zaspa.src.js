@@ -554,11 +554,13 @@
   };
   ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart'].forEach(n => addEventListener(n, touch, { capture: true, passive: true }));
 
+  // Klawiatura ekranowa i programy zmieniające klawisze podają samą literę, bez kodu klawisza.
+  const letter = (e, k) => e.code ? e.code === 'Key' + k.toUpperCase() : (e.key || '').toLowerCase() === k;
   const typing = e => { const t = (e.composedPath && e.composedPath()[0]) || e.target; return t && (t.isContentEditable || /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === 'INPUT' && !/^(checkbox|radio|range|button|file)$/.test(t.type))); };
   addEventListener('keydown', e => {
     if (e.key === 'Escape') { if (panel.classList.contains('zsp-open')) togglePanel(false); else if (night.on) { e.stopPropagation(); setNight(false); } else if (C.view || C.native) { e.stopPropagation(); closeView(); } return; }
-    if (e.code === 'KeyX' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !night.on && !typing(e)) { e.preventDefault(); e.stopPropagation(); setFull(!isFull()); return; }
-    if (e.code === 'KeyZ' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) { e.preventDefault(); e.stopPropagation(); setNight(!night.on); }
+    if (letter(e, 'x') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !night.on && !typing(e)) { e.preventDefault(); e.stopPropagation(); setFull(!isFull()); return; }
+    if (letter(e, 'z') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) { e.preventDefault(); e.stopPropagation(); setNight(!night.on); }
   }, true);
 
 //__MOTION0__

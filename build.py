@@ -1,6 +1,6 @@
 import base64,re,json,zipfile,os,shutil
 R=os.path.dirname(os.path.abspath(__file__)); rd=lambda p:open(os.path.join(R,p),encoding="utf8").read()
-V="2.5.0"
+V="2.5.1"
 css=re.sub(r"\n\s*\n","\n",rd("src/zaspa.css")+rd("src/page.css")+rd("src/motion.css").replace("/*__SPRING__*/",rd("src/spring.txt"))+rd("src/gui.css")); assert "`" not in css and "${" not in css and "\\" not in css
 import glob,mimetypes
 # tapety wbudowane: każdy plik z src/tla/ (nazwa pliku = podpis)

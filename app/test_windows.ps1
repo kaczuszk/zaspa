@@ -25,6 +25,11 @@ $r = Okno $p; Zrzut 'okno'
 [System.Windows.Forms.SendKeys]::SendWait('{F11}'); Start-Sleep 3; $f = Okno $p; Zrzut 'f11'
 $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
 Write-Host "F11 na cały ekran: $(($f.P - $f.L) -eq $b.Width -and ($f.D - $f.T) -eq $b.Height)"
+# Muzyka: kliknięcie w okładkę pierwszego utworu w składankach
+[Mysz]::Klik(365, 726); Start-Sleep 14; [void](Okno $p); Zrzut 'gra'
+[Mysz]::Klik(200, 1036); Start-Sleep 3; Zrzut 'ustawienia'; [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1
+# Logowanie: czy otwiera się strona Google (bez wpisywania czegokolwiek)
+[Mysz]::Klik(1770, 32); Start-Sleep 10; [void](Okno $p); Zrzut 'logowanie'
 [System.Windows.Forms.SendKeys]::SendWait('{F11}'); Start-Sleep 2; [void](Okno $p)
 [void]$p.CloseMainWindow(); Start-Sleep 5; $p.Refresh(); Write-Host "Zamyka się normalnie: $($p.HasExited)"
 Write-Host "Zapamiętane miejsce: $(Get-Content "$env:LOCALAPPDATA\Zaspa\okno.txt")"
