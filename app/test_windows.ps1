@@ -25,8 +25,14 @@ $r = Okno $p; Zrzut 'okno'
 [System.Windows.Forms.SendKeys]::SendWait('{F11}'); Start-Sleep 3; $f = Okno $p; Zrzut 'f11'
 $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
 Write-Host "F11 na cały ekran: $(($f.P - $f.L) -eq $b.Width -and ($f.D - $f.T) -eq $b.Height)"
-# Muzyka: kliknięcie w okładkę pierwszego utworu w składankach
-[Mysz]::Klik(365, 726); Start-Sleep 14; [void](Okno $p); Zrzut 'gra'
+# Muzyka: otwieramy pierwszą kartę, a na stronie playlisty duży przycisk odtwarzania (szukany po kolorze motywu)
+[Mysz]::Klik(453, 400); Start-Sleep 10; $o = Okno $p; Zrzut 'playlista'
+$e = New-Object System.Drawing.Bitmap 1920, 1080; [System.Drawing.Graphics]::FromImage($e).CopyFromScreen(0, 0, 0, 0, $e.Size)
+$sx = 0; $sy = 0; $n = 0
+for ($y = 400; $y -lt 900; $y += 3) { for ($x = 420; $x -lt 780; $x += 3) { $c = $e.GetPixel($x, $y); if ($c.R -gt 235 -and $c.G -gt 160 -and $c.G -lt 215 -and $c.B -gt 85 -and $c.B -lt 150) { $sx += $x; $sy += $y; $n++ } } }
+Write-Host "Tytuł: punktów przycisku: $n"
+if ($n -gt 40) { [Mysz]::Klik([int]($sx / $n), [int]($sy / $n)); Start-Sleep 14 }
+[void](Okno $p); Zrzut 'gra'
 [Mysz]::Klik(200, 1036); Start-Sleep 3; Zrzut 'ustawienia'; [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1
 # Logowanie: czy otwiera się strona Google (bez wpisywania czegokolwiek)
 [Mysz]::Klik(1770, 32); Start-Sleep 10; [void](Okno $p); Zrzut 'logowanie'

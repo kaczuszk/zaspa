@@ -137,13 +137,15 @@
     const art = !ad && m && m.artwork && m.artwork.length ? m.artwork[m.artwork.length - 1].src : '';
     // W trakcie reklamy strona podstawia jej tytuł i obrazek. Trzymamy się utworu.
     let title = (!ad && m && m.title) || (ad && vd.title) || (!ad && t && t.textContent.trim()) || '', artist = (!ad && m && m.artist) || (ad && vd.author) || (!ad && by && by.textContent.split('•')[0].trim()) || '';
-    let cover = art || (ad ? qThumb(sel) : real(im && im.src) || qThumb(sel));
+    let cover = art || (ad ? qThumb(sel) : real(im && im.getAttribute('src') && im.src) || qThumb(sel));
     if (ad && !title) ({ title, artist, cover } = track);
+    if (!title) cover = '';
     let dur = +api('getDuration') || 0, cur = +api('getCurrentTime') || 0;
     if (!dur) {
       const pb = b && $('#progress-bar, .ytMusicMiniPlayerProgressBar', b), mx = pb ? +(pb.getAttribute('aria-valuemax') || pb.max) : 0, val = pb ? +(pb.getAttribute('value') || pb.getAttribute('aria-valuenow') || pb.value) : NaN, ct = clockText(b);
       if (mx > 0 && isFinite(val)) { dur = mx; cur = val; } else if (ct && ct[1]) [cur, dur] = ct; else if (v && isFinite(v.duration)) { dur = v.duration; cur = v.currentTime; }
     }
+    if (!title) dur = cur = 0;                    // nic nie gra, a strona i tak podaje jakieś liczby
     const like = b && ($('#like-button-renderer, ytmusic-like-button-renderer', b) || $('like-button-view-model button', b));
     return {
       title, artist, cover: big(cover) || '', ad,
@@ -762,6 +764,7 @@
       if (e === root || e === document.body || e.hasAttribute('data-zsp-clear') || e.closest(SKIP)) continue;
       const b = e.getBoundingClientRect(); if (b.width * b.height < W * H * .4) continue;
       const cs = getComputedStyle(e), m = cs.backgroundColor.match(/[\d.]+/g) || [];
+      if (m.join() === '8,13,30,0.56') continue;   // nasza własna płyta pod listą
       if ((m.length === 3 || +m[3] > .5) || cs.backgroundImage.includes('gradient')) e.setAttribute('data-zsp-clear', '');
     }
   };
