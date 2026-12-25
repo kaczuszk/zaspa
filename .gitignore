@@ -1,0 +1,5 @@
+dist/
+app/sdk/
+app/pliki/
+app/tmp/
+__pycache__/

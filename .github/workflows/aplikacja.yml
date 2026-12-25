@@ -1,0 +1,73 @@
+name: Aplikacja
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      wydaj:
+        description: Opublikuj instalator do pobrania
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  zbuduj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kompilator i kreator instalatora
+        run: |
+          curl -sSfL https://conda.anaconda.org/conda-forge/linux-64/micromamba-2.10.0-1.tar.bz2 | tar xj -C "$RUNNER_TEMP" bin/micromamba
+          "$RUNNER_TEMP/bin/micromamba" create -y -q -r "$RUNNER_TEMP/mm" -n app -c conda-forge --override-channels mono=6.12 nsis=3.13
+          echo "ZASPA_NARZEDZIA=$RUNNER_TEMP/mm/envs/app" >> "$GITHUB_ENV"
+      - name: Biblioteki WebView2 od Microsoftu (z paczki pywebview, sprawdzane sumą)
+        run: bash app/biblioteki.sh
+      - run: python3 app/build_app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalator
+          path: dist/Zaspa-instalator.exe
+          if-no-files-found: error
+  sprawdz:
+    needs: zbuduj
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: instalator
+      - name: Instalacja i uruchomienie na prawdziwym Windowsie
+        shell: pwsh
+        run: |
+          Start-Process .\Zaspa-instalator.exe -ArgumentList '/S' -Wait
+          $p = Start-Process "$env:LOCALAPPDATA\Programs\Zaspa\Zaspa.exe" -PassThru
+          Start-Sleep 45
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $i.Save("$PWD\okno.png")
+          $p.Refresh()
+          if ($p.HasExited) { throw 'Aplikacja sama się zamknęła.' }
+          Write-Host "Tytuł okna: $($p.MainWindowTitle)"
+          if (-not (Test-Path "$env:LOCALAPPDATA\Zaspa\Przegladarka\EBWebView")) { throw 'Silnik WebView2 nie wystartował.' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zrzut-okna
+          path: okno.png
+  wydaj:
+    needs: [zbuduj, sprawdz]
+    if: github.event_name == 'workflow_dispatch' && inputs.wydaj
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: instalator
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          W="v$(grep -oP 'W="\K[0-9.]+' app/build_app.py)"
+          gh release create "$W" Zaspa-instalator.exe --title "Zaspa ${W#v}" --notes "Instalator na Windows 10 i 11. Aplikacja nieoficjalna, niezwiązana z Google ani YouTube."

@@ -1,0 +1,77 @@
+
+/* ═════════ interfejs 2.4: pasek, „Teraz gra”, ustawienia ═════════ */
+
+/* pasek postępu: uchwyt i czas pod kursorem */
+.zsp-line { touch-action: none; user-select: none; } .zsp-line i::after { content: ""; position: absolute; right: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #fff; scale: 0; }
+.zsp-line:is(:hover, :focus-visible, .zsp-drag) i::after { scale: 1; } .zsp-nodur i::after { display: none; }
+.zsp-mv .zsp-line i::after { transition: scale .35s var(--zsp-spring); } .zsp-mv .zsp-line.zsp-drag i { transition: none; }
+.zsp-tip { position: absolute; left: 0; bottom: calc(100% + 4px); translate: -50% 4px; padding: 3px 9px; border-radius: 99px; background: #f4f7ff; color: #10162c; font: 600 12px/18px "Zaspa UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; opacity: 0; }
+.zsp-line:is(:hover, .zsp-drag):not(.zsp-nodur) .zsp-tip, .zsp-vol:is(.zsp-tipon) .zsp-tip, .zsp-vw input:active ~ .zsp-tip { opacity: 1; translate: -50% 0; }
+.zsp-mv .zsp-tip { transition: opacity .14s, translate .3s var(--zsp-spring); }
+
+/* głośność */
+.zsp-vw { position: relative; display: flex; align-items: center; } .zsp-vw .zsp-tip { left: calc(6px + var(--zsp-pn, 1) * (100% - 12px)); }
+
+.zsp-vol input::-moz-range-thumb { opacity: 0; } .zsp-vol input:is(:hover, :focus-visible, :active)::-moz-range-thumb { opacity: 1; }
+
+/* wyspa: światło w kolorze okładki, na dużym ekranie większa */
+.zsp-isl { background: linear-gradient(90deg, var(--zsp-accent-soft), transparent 46%), rgba(10, 15, 34, .72); }
+@media (min-width: 1900px) and (min-height: 900px) {
+  .zsp-isl { width: min(1180px, calc(100vw - var(--zsp-gw, 0px) - 48px)); height: 84px; bottom: 20px; padding: 0 22px 0 12px; gap: 16px; border-radius: 26px; }
+  .zsp-isl .zsp-ic { width: 60px; height: 60px; border-radius: 16px; } .zsp-vinyl .zsp-isl .zsp-ic { border-radius: 50%; } .zsp-isl .zsp-title { font-size: 16px; } .zsp-isl .zsp-artist { font-size: 14px; }
+  .zsp-isl .zsp-cl { gap: 8px; } .zsp-isl .zsp-pp { width: 50px; height: 50px; } .zsp-isl .zsp-pp svg { width: 26px; height: 26px; } .zsp-isl .zsp-it { font-size: 13px; }
+  .zsp-isl .zsp-vol input { width: 104px; } .zsp-mv .zsp-isl .zsp-vol:hover input { width: 128px; }
+  html.zsp-clean.zsp-isl-ok ytmusic-app-layout > #content { padding-bottom: 134px !important; }
+}
+
+/* menu boczne */
+.zsp-ni .zsp-dot { width: 26px; height: 26px; margin-left: -2px; border-radius: 8px; color: #fff; text-shadow: 0 1px 2px rgba(4, 7, 18, .45); } .zsp-rail .zsp-ni .zsp-dot { margin: 0; }
+.zsp-lists { position: relative; margin-top: 8px; padding-top: 10px; } .zsp-lists:not(:empty)::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; height: 1px; background: var(--zsp-hair); } .zsp-rail .zsp-lists::before { left: 8px; right: 8px; }
+.zsp-i-plus { color: #a9b6da; }
+
+/* „Teraz gra” */
+/* Rozmyta jest sama tapeta, a nie cały ekran w każdej klatce: wygląda tak samo, a w Firefoksie idzie około cztery razy płynniej. */
+.zsp-view { backdrop-filter: none; background: rgba(6, 10, 25, .62); grid-template-columns: minmax(300px, max(380px, 50vh)) minmax(300px, max(460px, 56vh)); }
+.zsp-vl { position: relative; justify-items: stretch; } .zsp-vc { width: min(100%, 50vh); box-shadow: 0 24px 70px rgba(2, 5, 16, .5); position: relative; }
+.zsp-vinyl .zsp-vc { box-shadow: none; }
+.zsp-vl::before { content: ""; position: absolute; left: 50%; top: 0; width: min(100%, 50vh); aspect-ratio: 1; translate: -50% 0; scale: 1.5; border-radius: 50%; background: radial-gradient(closest-side, var(--zsp-accent), transparent); opacity: .2; pointer-events: none; }
+.zsp-mv.zsp-playing.zsp-viewing .zsp-vl::before { animation: zsp-glow 5s ease-in-out infinite alternate; } @keyframes zsp-glow { to { opacity: .34; } }
+.zsp-vl .zsp-seek { font-size: 13px; } .zsp-vl .zsp-line::before { inset: 7px 0; border-radius: 3px; } .zsp-vl .zsp-line i { height: 6px; border-radius: 3px; }
+.zsp-va { align-items: center; justify-content: space-between; gap: 16px; margin-top: 0; } .zsp-va .zsp-vol { flex: 1; max-width: 260px; margin-left: -8px; } .zsp-va .zsp-vw { flex: 1; } .zsp-view .zsp-vol input { width: 100% !important; }
+.zsp-vx { background: rgba(214, 226, 255, .13); } .zsp-va .zsp-vol .zsp-b { padding: 0; border-radius: 50%; } .zsp-va .zsp-vol .zsp-b:not(:hover) { background: none; }
+.zsp-tabs { align-items: center; } .zsp-left { margin-left: auto; padding-right: 14px; font-size: 14px; color: #c3cdea; font-variant-numeric: tabular-nums; } .zsp-left[hidden] { display: none; }
+.zsp-qi .zsp-qg { position: absolute; left: 8px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; background: rgba(6, 10, 25, .55); opacity: 0; pointer-events: none; } .zsp-qg svg { width: 24px; height: 24px; } .zsp-qi:is(:hover, :focus-visible):not(.zsp-act) .zsp-qg { opacity: 1; }
+.zsp-mv .zsp-qg { transition: opacity .16s; }
+@media (min-width: 1900px) and (min-height: 900px) {
+  .zsp-view { gap: clamp(60px, 5vw, 150px); } .zsp-qi { padding-block: 9px; } .zsp-qi .zsp-qg { width: 54px; height: 54px; }
+  .zsp-vl { gap: 18px; } .zsp-vt h2 { font-size: 38px; } .zsp-vt p { font-size: 20px; margin-top: 6px; } .zsp-vl .zsp-seek { font-size: 14px; }
+  .zsp-clb { gap: 20px; } .zsp-clb .zsp-pp { width: 74px; height: 74px; margin: 0 10px; } .zsp-clb .zsp-pp svg { width: 36px; height: 36px; } .zsp-clb .zsp-b:not(.zsp-pp) { width: 50px; height: 50px; } .zsp-clb .zsp-b:not(.zsp-pp) svg { width: 28px; height: 28px; } .zsp-clb .zsp-sm:not(.zsp-pp) svg { width: 24px; height: 24px; }
+  .zsp-tabs button { font-size: 17px; padding: 10px 22px; } .zsp-left { font-size: 15px; } .zsp-vx { width: 52px; height: 52px; }
+  .zsp-time { font-size: clamp(56px, 6.6vw, 176px); } .zsp-date { font-size: clamp(15px, 1.25vw, 28px); }
+  .zsp-card { width: 460px; padding: 20px 22px 14px; } .zsp-cover { width: 64px; height: 64px; border-radius: 13px; } .zsp-card .zsp-title { font-size: 18px; } .zsp-card .zsp-artist { font-size: 15.5px; }
+}
+@media (max-height: 760px) { .zsp-view { padding-block: 24px; } .zsp-vc, .zsp-vl::before { width: min(100%, 42vh); } .zsp-vt h2 { font-size: 22px; } .zsp-vl { gap: 9px; } }
+
+/* ustawienia: cztery zakładki zamiast jednej długiej listy */
+.zsp-panel { width: min(384px, calc(100vw - 24px)); padding: 14px 20px 18px; }
+.zsp-ph { margin: -14px -20px 0; padding: 14px 12px 8px 20px; }
+.zsp-pt { position: sticky; top: 38px; z-index: 4; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin: 0 -20px 6px; padding: 4px 16px 10px; background: rgb(13, 20, 44); }
+.zsp-panel .zsp-pt button { position: relative; display: grid; justify-items: center; gap: 4px; padding: 9px 2px 8px; border-radius: 14px; font-size: 13px; color: #b9c4e4; } .zsp-panel .zsp-pt button:hover { color: #fff; } .zsp-panel .zsp-pt button[aria-selected="true"] { color: #fff; font-weight: 600; }
+.zsp-pt .zsp-gl { width: 22px; height: 22px; color: inherit; } .zsp-pt [aria-selected="true"] .zsp-gl { color: var(--zsp-accent); } .zsp-pt .zsp-gl[data-k="snow"] .a { scale: 1; } .zsp-pt .zsp-pill { border-radius: 14px; background: rgba(214, 226, 255, .12); }
+.zsp-pg[hidden] { display: none; } .zsp-pg { padding-top: 2px; } .zsp-pg > .zsp-range:first-child { margin-top: 4px; } .zsp-pg > .zsp-grid { padding: 4px 0 8px; }
+.zsp-row { min-height: 44px; } .zsp-panel .zsp-pk { min-height: 44px; } .zsp-range { margin-top: 14px; row-gap: 3px; }
+.zsp-pg > .zsp-go { margin-top: 12px; } .zsp-pg > .zsp-reset { margin-top: 10px; }
+.zsp-seg.zsp-looks { padding: 6px; gap: 6px; margin-bottom: 8px; border-radius: 18px; } .zsp-panel .zsp-looks button { display: grid; gap: 7px; padding: 8px 8px 7px; border-radius: 13px; } .zsp-looks .zsp-pill { border-radius: 13px; }
+.zsp-looks svg { display: block; width: 100%; border-radius: 7px; background: linear-gradient(160deg, #24365f, #131c3c); } .zsp-looks .a { fill: rgba(8, 12, 28, .72); } .zsp-looks .b { fill: rgba(214, 226, 255, .42); } .zsp-looks .c { fill: var(--zsp-accent); }
+.zsp-gl[data-k="glass"] .c { opacity: .25; } .zsp-yes .zsp-gl[data-k="glass"] .c { opacity: 1; }
+.zsp-gl[data-k="look"] .a { transform-origin: 0 50%; }
+.zsp-mv .zsp-poke[data-k="look"] .a { animation: zsp-draw .7s var(--zsp-ease); } .zsp-mv .zsp-poke[data-k="glass"] :is(.a, .b) { animation: zsp-draw .6s var(--zsp-ease); } @keyframes zsp-draw { from { scale: 0 1; } }
+.zsp-mv .zsp-poke[data-k="bg"] .a { animation: zsp-sunrise .8s var(--zsp-spring); } @keyframes zsp-sunrise { from { translate: 0 7px; opacity: 0; } }
+@media (min-width: 1900px) and (min-height: 900px) { .zsp-panel { width: 420px; font-size: 15px; } .zsp-panel .zsp-pt button { font-size: 14px; } .zsp-row, .zsp-panel .zsp-pk { min-height: 48px; } }
+html.zsp-viewing :is(.zsp-hold, .zsp-scene) { filter: blur(calc(var(--zsp-blur, 0px) + 24px)); scale: 1.07; }
+.zsp-mv:is(.zsp-viewing, .zsp-leaving) :is(.zsp-hold, .zsp-scene) { transition: filter .3s, scale .6s var(--zsp-ease); }
+/* te trzy mają prawie pełne krycie, więc rozmycie pod nimi tylko kosztowało klatki */
+.zsp-panel { backdrop-filter: none; background: rgb(13, 20, 44); }
+html.zsp-clean ytmusic-search-box .search-box { backdrop-filter: none; background: rgba(12, 18, 40, .66) !important; }
+.zsp-side, .zsp-isl { backdrop-filter: blur(24px); }
+.zsp-move .zsp-msg { color: #dfe6fa; } .zsp-move { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--zsp-hair); } .zsp-mvh { margin: 0 0 2px; font-size: 13px; color: #b9c4e4; }
