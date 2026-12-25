@@ -32,29 +32,18 @@ jobs:
     needs: zbuduj
     runs-on: windows-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: instalator
       - name: Instalacja i uruchomienie na prawdziwym Windowsie
         shell: pwsh
-        run: |
-          Start-Process .\Zaspa-instalator.exe -ArgumentList '/S' -Wait
-          $p = Start-Process "$env:LOCALAPPDATA\Programs\Zaspa\Zaspa.exe" -PassThru
-          Start-Sleep 45
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-          $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-          $i.Save("$PWD\okno.png")
-          $p.Refresh()
-          if ($p.HasExited) { throw 'Aplikacja sama się zamknęła.' }
-          Write-Host "Tytuł okna: $($p.MainWindowTitle)"
-          if (-not (Test-Path "$env:LOCALAPPDATA\Zaspa\Przegladarka\EBWebView")) { throw 'Silnik WebView2 nie wystartował.' }
+        run: .\app\test_windows.ps1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: zrzut-okna
-          path: okno.png
+          name: zrzuty
+          path: zrzuty
   wydaj:
     needs: [zbuduj, sprawdz]
     if: github.event_name == 'workflow_dispatch' && inputs.wydaj
